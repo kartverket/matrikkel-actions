@@ -11,5 +11,9 @@ updates:
       - '/**'
     schedule:
       interval: 'daily'
-      time: '07:00'
+      time: '06:00'
       timezone: 'Europe/Oslo'
+    groups:
+      patch-updates:
+        update-types:
+          - 'patch'
