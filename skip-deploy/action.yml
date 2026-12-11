@@ -102,12 +102,6 @@ runs:
         WORKLOAD_IDENTITY_PROVIDER: ${{ inputs.workload_identity_provider }}
         SERVICE_ACCOUNT: ${{ inputs.service_account }}
 
-    - name: Setup Cloud SDK
-      if: ${{ inputs.wait == 'true' && inputs.dry_run == 'false' }}
-      uses: google-github-actions/setup-gcloud@v3
-      with:
-        install_components: gke-gcloud-auth-plugin
-
     - name: Authenticate to GCP
       if: ${{ inputs.wait == 'true' && inputs.dry_run == 'false' }}
       uses: google-github-actions/auth@v3
@@ -115,6 +109,14 @@ runs:
         project_id: ${{ inputs.kubernetes_project_id }}
         workload_identity_provider: ${{ inputs.workload_identity_provider }}
         service_account: ${{ inputs.service_account }}
+
+    # Must run after auth: setup-gcloud reads GOOGLE_GHA_CREDS_PATH, and a stale path from an
+    # earlier invocation in the same job points to a file removed by actions/checkout.
+    - name: Setup Cloud SDK
+      if: ${{ inputs.wait == 'true' && inputs.dry_run == 'false' }}
+      uses: google-github-actions/setup-gcloud@v3
+      with:
+        install_components: gke-gcloud-auth-plugin
 
     - name: Setup Kubectl
       if: ${{ inputs.wait == 'true' && inputs.dry_run == 'false' }}
